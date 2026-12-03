@@ -227,3 +227,5 @@ data/
 *.duckdb
 warehouse/target/
 warehouse/logs/
+logs/
+.vscode/

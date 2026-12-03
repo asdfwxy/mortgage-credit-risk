@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: int_default_events
+    description: First default date per loan
+    columns:
+      - name: loan_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_loan_snapshots
+    description: Performing loans at each January snapshot with a 12-month forward default flag
+    columns:
+      - name: default_12m
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: months_delinquent_at_snapshot
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2]
+      - name: default_12m_incl_forbearance
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
