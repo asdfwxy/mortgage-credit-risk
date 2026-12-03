@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: stg_freddie__orig
+    description: Loan-level origination attributes, typed, with Freddie Mac missing-value codes set to NULL
+    columns:
+      - name: loan_id
+        data_tests:
+          - unique
+          - not_null
+      - name: orig_upb
+        data_tests:
+          - not_null
+
+  - name: stg_freddie__perf
+    description: Monthly loan performance, typed
+    columns:
+      - name: loan_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_freddie__orig')
+                field: loan_id
+      - name: period
+        data_tests:
+          - not_null

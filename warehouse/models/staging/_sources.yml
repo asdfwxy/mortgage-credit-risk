@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: freddie
+    description: Freddie Mac Single-Family Loan-Level Dataset, sample files 2005-2022 (pipe-delimited, no header)
+    meta:
+      external_location: "read_csv('../data/raw/freddie/sample_{name}_*.txt', delim='|', header=false, all_varchar=true)"
+    tables:
+      - name: orig
+        description: One row per loan, attributes at origination (31 columns)
+      - name: perf
+        description: One row per loan per month, monthly performance (35 columns)
