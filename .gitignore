@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# data (Freddie Mac terms prohibit redistribution)
+data/
+*.duckdb
+warehouse/target/
+warehouse/logs/
