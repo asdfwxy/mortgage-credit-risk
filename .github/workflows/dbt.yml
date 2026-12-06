@@ -1,0 +1,28 @@
+name: dbt build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dbt
+        run: pip install "dbt-core==1.12.8" "dbt-duckdb==1.11.1"
+
+      # The licensed Freddie Mac data cannot be committed, so CI runs the full
+      # pipeline on a small synthetic dataset in the same file layout.
+      - name: Generate synthetic fixture data
+        run: python scripts/make_fixture_data.py
+
+      - name: dbt build (models + data tests)
+        working-directory: warehouse
+        run: dbt build --profiles-dir .
