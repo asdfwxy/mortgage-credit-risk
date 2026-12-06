@@ -33,7 +33,16 @@ select
     s.months_delinquent_at_snapshot,
     s.max_months_delinquent_12m,
     s.ever_modified,
-    s.payment_deferral_flag
+    s.payment_deferral_flag,
+    -- collateral and macro (as known on the snapshot date)
+    m.est_current_ltv,
+    m.hpi_change_since_orig_pct,
+    m.hpi_yoy_pct,
+    m.unemployment_rate,
+    m.unemployment_change_12m,
+    m.mortgage_rate_30y,
+    round(s.current_interest_rate - m.mortgage_rate_30y, 3) as rate_spread
 from {{ ref('int_loan_snapshots') }} s
+join {{ ref('int_snapshot_macro') }} m using (loan_id, snapshot_date)
 join {{ ref('stg_freddie__orig') }} o using (loan_id)
 where year(s.snapshot_date) >= 2006

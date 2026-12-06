@@ -10,3 +10,12 @@ sources:
         description: One row per loan, attributes at origination (31 columns)
       - name: perf
         description: One row per loan per month, monthly performance (35 columns)
+
+  - name: fred
+    description: FRED macro data downloaded by scripts/download_fred.py
+    meta:
+      external_location: "read_csv('../data/raw/fred/{name}.csv', header=true)"
+    tables:
+      - name: state_hpi
+      - name: state_unemployment
+      - name: national_macro
