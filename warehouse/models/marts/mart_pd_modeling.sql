@@ -23,6 +23,12 @@ select
     o.first_time_homebuyer_flag,
     o.channel,
     o.mi_pct,
+        coalesce(o.harp_indicator, 'N')                       as harp_indicator,
+    case
+        when o.orig_dti is not null       then 'Reported'
+        when o.harp_indicator = 'Y'       then 'Missing - HARP'
+        else 'Missing - unknown or >65'
+    end                                                   as dti_status,
     o.property_state,
 
     -- status at snapshot
