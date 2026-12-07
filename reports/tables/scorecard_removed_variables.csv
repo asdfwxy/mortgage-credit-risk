@@ -1,0 +1,11 @@
+variable,reason
+orig_interest_rate,"Mostly identifies the origination era (6%+ pre-2008, 3-4% after); replaced by SATO"
+rate_spread,"Equals SATO plus the change in market rates since origination, a macro component"
+hpi_change_since_orig_pct,Macro; its loan-level effect is carried by estimated current LTV
+hpi_yoy_pct,"Macro; same value for every loan in a state and year, acts as a year effect"
+unemployment_rate,Macro; enters through the stress-testing satellite model instead
+unemployment_change_12m,Macro; enters through the stress-testing satellite model instead
+orig_ltv,Superseded by estimated current LTV
+orig_cltv,Superseded by estimated current LTV
+dti_status,Bins identical to harp_indicator on the training sample
+mi_pct,sign differs from univariate fit

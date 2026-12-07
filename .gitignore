@@ -229,3 +229,4 @@ warehouse/target/
 warehouse/logs/
 logs/
 .vscode/
+artifacts/

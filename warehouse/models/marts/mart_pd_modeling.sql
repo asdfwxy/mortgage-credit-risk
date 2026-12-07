@@ -47,6 +47,7 @@ select
     m.unemployment_rate,
     m.unemployment_change_12m,
     m.mortgage_rate_30y,
+    m.sato,
     round(s.current_interest_rate - m.mortgage_rate_30y, 3) as rate_spread
 from {{ ref('int_loan_snapshots') }} s
 join {{ ref('int_snapshot_macro') }} m using (loan_id, snapshot_date)
