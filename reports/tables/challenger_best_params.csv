@@ -1,0 +1,9 @@
+,value
+learning_rate,0.035467234962991055
+max_depth,6.0
+min_child_weight,12.433298575771952
+subsample,0.7944997965004138
+colsample_bytree,0.6111781173906305
+reg_lambda,1.6965001410428109
+n_trees,261.0
+holdout_auc,0.9050459369387786
