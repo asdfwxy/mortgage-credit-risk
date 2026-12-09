@@ -1,0 +1,15 @@
+model,variable,expected,grid_points,wrong_direction_steps
+RF unconstrained,months_delinquent_at_snapshot,rising,2,0
+RF unconstrained,max_months_delinquent_12m,rising,2,0
+RF unconstrained,fico,falling,20,2
+RF unconstrained,est_current_ltv,rising,20,1
+RF unconstrained,orig_dti,rising,18,2
+RF unconstrained,sato,rising,20,4
+RF unconstrained,num_borrowers,falling,2,0
+RF monotone,months_delinquent_at_snapshot,rising,2,0
+RF monotone,max_months_delinquent_12m,rising,2,0
+RF monotone,fico,falling,20,0
+RF monotone,est_current_ltv,rising,20,0
+RF monotone,orig_dti,rising,18,0
+RF monotone,sato,rising,20,0
+RF monotone,num_borrowers,falling,2,0

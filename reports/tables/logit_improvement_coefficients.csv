@@ -1,0 +1,56 @@
+version,segment,variable,coef,p_value
+L0 champion setup,all,months_delinquent_at_snapshot,-0.6265872446835196,0.0
+L0 champion setup,all,max_months_delinquent_12m,-0.34143191525771815,0.0
+L0 champion setup,all,fico,-0.4829177050511065,0.0
+L0 champion setup,all,est_current_ltv,-0.8080473583280108,0.0
+L0 champion setup,all,channel,-0.4162535766195164,2.829243087098946e-292
+L0 champion setup,all,orig_dti,-0.4410616992839731,1.4727399925006838e-216
+L0 champion setup,all,sato,-0.3173446140230389,8.046736239930197e-74
+L0 champion setup,all,loan_age,-0.3368491315362281,7.872809716684636e-69
+L0 champion setup,all,num_borrowers,-0.7226800188102794,4.3370870048070314e-215
+L0 champion setup,all,loan_purpose,-0.4689772721184378,9.016256206058877e-65
+L0 champion setup,all,harp_indicator,-0.6016435218422866,3.5930790842992915e-48
+L2 improved binning,all,months_delinquent_at_snapshot,-0.6262292118881666,0.0
+L2 improved binning,all,max_months_delinquent_12m,-0.34048131628837924,0.0
+L2 improved binning,all,fico,-0.48307094000156187,0.0
+L2 improved binning,all,est_current_ltv,-0.8151447158963527,0.0
+L2 improved binning,all,channel,-0.41368133084443554,2.0154920909257152e-288
+L2 improved binning,all,orig_dti,-0.4390499490719624,1.039731842543052e-217
+L2 improved binning,all,sato,-0.31718591976325294,3.6041518900349746e-78
+L2 improved binning,all,loan_age,-0.3306929959174471,1.0934475738832566e-68
+L2 improved binning,all,num_borrowers,-0.722714503678865,6.09335578453597e-215
+L2 improved binning,all,loan_purpose,-0.46447512459191104,1.5351681699329127e-63
+L2 improved binning,all,harp_indicator,-0.631199993273405,9.192085978440649e-53
+"L3 + second lien, loan amount",all,months_delinquent_at_snapshot,-0.6261190769295341,0.0
+"L3 + second lien, loan amount",all,max_months_delinquent_12m,-0.3422799138954247,0.0
+"L3 + second lien, loan amount",all,fico,-0.4887931490029417,0.0
+"L3 + second lien, loan amount",all,est_current_ltv,-0.8240986824093894,0.0
+"L3 + second lien, loan amount",all,channel,-0.39707578654140485,3.6853389962637525e-264
+"L3 + second lien, loan amount",all,orig_dti,-0.4383803109154174,3.0626309458407025e-215
+"L3 + second lien, loan amount",all,sato,-0.3275201201508569,2.815930964485743e-82
+"L3 + second lien, loan amount",all,loan_age,-0.321091761611645,7.847868238460449e-65
+"L3 + second lien, loan amount",all,num_borrowers,-0.7432700386834278,1.4272344496460341e-226
+"L3 + second lien, loan amount",all,loan_purpose,-0.5342376266034838,2.2975113957019386e-81
+"L3 + second lien, loan amount",all,harp_indicator,-0.7366626932863686,1.1495212191282766e-69
+"L3 + second lien, loan amount",all,has_second_lien,-2.541754832944003,5.943130550271715e-97
+L4 segmented (current / late),current,max_months_delinquent_12m,-0.6568307666918584,0.0
+L4 segmented (current / late),current,fico,-0.6298548514042026,0.0
+L4 segmented (current / late),current,est_current_ltv,-0.837860117586892,0.0
+L4 segmented (current / late),current,channel,-0.4470596197830424,1.2734182690604687e-249
+L4 segmented (current / late),current,orig_dti,-0.46189304154638244,3.2854946963067494e-179
+L4 segmented (current / late),current,sato,-0.3907119293502023,9.025914506219238e-83
+L4 segmented (current / late),current,loan_age,-0.5131364666370349,6.218942539197751e-79
+L4 segmented (current / late),current,num_borrowers,-0.7954154594470159,3.0132637653125767e-193
+L4 segmented (current / late),current,loan_purpose,-0.5473101300191261,5.596620278276567e-54
+L4 segmented (current / late),current,harp_indicator,-0.971517626403557,2.2548185026442242e-63
+L4 segmented (current / late),current,has_second_lien,-1.6250090588322497,8.310315476498137e-76
+L4 segmented (current / late),late,months_delinquent_at_snapshot,-0.9677169372571375,0.0
+L4 segmented (current / late),late,est_current_ltv,-0.7358323992601236,1.7259825475711473e-90
+L4 segmented (current / late),late,channel,-0.7832127964157858,2.1504797755690883e-22
+L4 segmented (current / late),late,orig_dti,-0.5643179901860423,1.742400091740487e-13
+L4 segmented (current / late),late,sato,-0.9108552763642465,5.576359815423876e-13
+L4 segmented (current / late),late,loan_age,-0.7920764002502662,4.253191384459701e-49
+L4 segmented (current / late),late,num_borrowers,-1.1597845765940533,2.7837340826535132e-16
+L4 segmented (current / late),late,harp_indicator,-1.5495806659993971,8.540973512597092e-23
+L4 segmented (current / late),late,has_second_lien,-2.0741256369580165,1.78670967513758e-06
+L4 segmented (current / late),late,orig_upb,-0.7174271478557285,2.6823020558229344e-26
