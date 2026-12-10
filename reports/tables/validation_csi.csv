@@ -1,0 +1,27 @@
+variable,compared,csi,status
+channel,train vs oos,0.49090317888267854,significant shift
+channel,train vs oot,0.7039178285803104,significant shift
+est_current_ltv,train vs oos,0.22789052187642506,monitor
+est_current_ltv,train vs oot,0.7064533623412463,significant shift
+fico,train vs oos,0.020701948936341957,stable
+fico,train vs oot,0.02637653686710731,stable
+harp_indicator,train vs oos,0.008472835128858033,stable
+harp_indicator,train vs oot,0.0186404085619759,stable
+has_second_lien,train vs oos,0.019254772038857674,stable
+has_second_lien,train vs oot,0.07739856083168789,stable
+loan_age,train vs oos,0.23596167617890257,monitor
+loan_age,train vs oot,0.5650907367575925,significant shift
+loan_purpose,train vs oos,0.02509669037128787,stable
+loan_purpose,train vs oot,0.039721473465751944,stable
+max_months_delinquent_12m,train vs oos,0.0,stable
+max_months_delinquent_12m,train vs oot,0.0,stable
+months_delinquent_at_snapshot,train vs oos,0.0,stable
+months_delinquent_at_snapshot,train vs oot,0.0,stable
+num_borrowers,train vs oos,0.0006696117635218014,stable
+num_borrowers,train vs oot,0.0006696117635218014,stable
+orig_dti,train vs oos,0.06780802335342173,stable
+orig_dti,train vs oot,0.09269918453922335,stable
+orig_upb,train vs oos,0.017535921025932093,stable
+orig_upb,train vs oot,0.09245719004108255,stable
+sato,train vs oos,0.07263789451783213,stable
+sato,train vs oot,0.04201602812856967,stable

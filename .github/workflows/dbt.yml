@@ -15,8 +15,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dbt
-        run: pip install "dbt-core==1.12.8" "dbt-duckdb==1.11.1"
+      - name: Install dbt and test dependencies
+        run: pip install "dbt-core==1.12.8" "dbt-duckdb==1.11.1" numpy pandas scipy pytest
+
+      # Unit tests for the validation metrics (hand-computed cases, no data needed)
+      - name: Validation metric unit tests
+        run: python -m pytest tests/ -q
 
       # The licensed Freddie Mac data cannot be committed, so CI runs the full
       # pipeline on a small synthetic dataset in the same file layout.

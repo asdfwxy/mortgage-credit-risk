@@ -1,0 +1,5 @@
+model,compared,psi,status
+Champion (segmented logit),train vs oos,0.20761736081245513,monitor
+Champion (segmented logit),train vs oot,0.34511247952600205,significant shift
+Challenger (XGBoost V3),train vs oos,0.24347792611793703,monitor
+Challenger (XGBoost V3),train vs oot,0.31643064111485214,significant shift

@@ -1,0 +1,7 @@
+model,sample,bands,monotonic
+Champion (segmented logit),train,10,True
+Champion (segmented logit),oos,10,True
+Champion (segmented logit),oot,10,True
+Challenger (XGBoost V3),train,10,True
+Challenger (XGBoost V3),oos,10,True
+Challenger (XGBoost V3),oot,10,True
