@@ -1,0 +1,2 @@
+rho,sims,buckets,expected_loss_exact_musd,mc_mean_musd,var_99_musd,es_99_musd,var_999_musd,es_999_musd,mc_unexpected_loss_999_musd,irb_capital_musd,irb_capital_pct_balance,severe_12m_loss_percentile
+0.15,100000,490,70.42216700157658,70.38349720807608,318.276673293886,418.5398756411855,547.8087323881354,666.6072938102669,477.42523518005925,478.8316340618203,1.0611601159730706,0.94892
