@@ -3,9 +3,12 @@
 [![dbt build](https://github.com/asdfwxy/mortgage-credit-risk/actions/workflows/dbt.yml/badge.svg)](https://github.com/asdfwxy/mortgage-credit-risk/actions/workflows/dbt.yml)
 
 A bank-style credit risk workflow on **900,000 Freddie Mac mortgages (2005–2022 vintages)
-and 56 million monthly performance records**: a dbt + DuckDB data pipeline, a 12-month
-probability-of-default (PD) model, an independent validation in the style of the Federal
-Reserve's SR 11-7 guidance, and loss projections under the Fed's stress scenarios.
+and 56 million monthly performance records**:
+
+1. a dbt + DuckDB data pipeline,
+2. a 12-month probability-of-default (PD) scorecard with a machine-learning challenger,
+3. an independent validation in the style of the Federal Reserve's SR 11-7 guidance,
+4. loss and capital projections under the Fed's 2026 stress scenarios.
 
 ![12-month default rate by year](reports/figures/default_rate_by_year.png)
 
@@ -14,6 +17,21 @@ default would suggest a second crisis (3.9%). Most of those borrowers were in CO
 forbearance, a sanctioned payment pause, and resumed paying. Excluding forbearance and
 disaster-related delinquency gives 0.36%, so the model learns credit risk rather than
 policy relief.
+
+## Key results
+
+| Area | Result |
+| --- | --- |
+| Champion PD model | Segmented logit scorecard (current / 30–59 days late), 21 WoE variables, all coefficients in the expected direction, VIF ≤ 1.34 |
+| Discrimination | Gini 0.80 training, 0.73 out of sample (2017–18), 0.70 out of time (2019–25) |
+| Challenger | Monotone-constrained XGBoost, out-of-time Gini 0.74; gap to champion stable at about 0.04 |
+| Calibration | Over-predicts out of time (predicted / actual 1.53), driven by crisis years in training; January 2025 portfolio 0.51% predicted vs 0.50% actual |
+| Stress test | Fed 2026 severely adverse: 9-quarter cumulative default 4.80% (baseline 1.31%) |
+| Expected loss | Severely adverse 9 quarters: $681m, 1.51% of a $45.1bn portfolio ($861m with model overlay) |
+| Capital | Monte Carlo 99.9% unexpected loss $477m vs Basel IRB formula $479m |
+
+The full write-up, with a findings register and remediation plan, is in the
+**model validation report**.
 
 ---
 
@@ -32,9 +50,9 @@ Download instructions are under [Reproduce](#reproduce).
 
 ```
 data/raw  ──►  staging  ──►  intermediate  ──►  marts
-               typed,         default events,    mart_pd_modeling
-               missing        January loan       (4.27M loan-snapshots,
-               codes → NULL   snapshots, macro   one row per loan per year)
+               typed,         default events,    mart_pd_modeling       (PD model)
+               missing        January loan       mart_state_quarter_dr  (stress satellite)
+               codes → NULL   snapshots, macro   mart_lgd               (loss given default)
                               features
 ```
 
@@ -42,10 +60,11 @@ data/raw  ──►  staging  ──►  intermediate  ──►  marts
 | --- | --- |
 | Staging | `stg_freddie__orig`, `stg_freddie__perf`, `stg_fred__state_hpi`, `stg_fred__state_unemployment`, `stg_fred__national` |
 | Intermediate | `int_default_events`, `int_loan_snapshots`, `int_snapshot_macro` |
-| Marts | `mart_pd_modeling` |
+| Marts | `mart_pd_modeling` (4.27M loan-snapshots), `mart_state_quarter_dr` (default rate by state × quarter), `mart_lgd` (one row per default with its loss outcome) |
 
-- **27 dbt data tests** cover key uniqueness, referential integrity between performance and origination records, one row per loan per month and per snapshot, valid target values, and complete macro coverage.
-- **Continuous integration:** GitHub Actions runs the full `dbt build` on every push. Because the real data cannot be committed, CI uses a synthetic dataset in the identical file layout (`scripts/make_fixture_data.py`). It includes performing, prepaid, defaulted, forbearance and missing-value cases.
+- **19 dbt data tests** across 11 models cover key uniqueness, referential integrity between performance and origination records, one row per loan per month, per snapshot and per state-quarter, valid target values, and complete macro coverage.
+- **Unit tests:** 11 pytest tests for the validation metrics (AUC, KS, PSI, calibration, Hosmer–Lemeshow, rank ordering).
+- **Continuous integration:** GitHub Actions runs the unit tests and the full `dbt build` on every push. Because the real data cannot be committed, CI uses a synthetic dataset in the identical file layout (`scripts/make_fixture_data.py`). It includes performing, prepaid, defaulted, forbearance and missing-value cases.
 
 ## Modeling sample and default definition
 
@@ -59,6 +78,12 @@ data/raw  ──►  staging  ──►  intermediate  ──►  marts
 
 Result: **4.27 million loan-snapshots and about 37,000 defaults** (0.88% overall).
 
+| Sample | Snapshot years | Use |
+| --- | --- | --- |
+| Training | 2006–2016 | Binning and fitting; 20% of loans held out (by loan ID) for model selection |
+| Out of sample (OOS) | 2017–2018 | First unseen-period test |
+| Out of time (OOT) | 2019–2025 | Final test, including COVID |
+
 ## Features without look-ahead
 
 Each macro series uses the latest value already published on the January 1 snapshot date.
@@ -69,6 +94,7 @@ Each macro series uses the latest value already published on the January 1 snaps
 | House price change | State HPI change since origination and over the past year | Q3 of the prior year |
 | Unemployment | State rate and 12-month change | November of the prior year |
 | Rate spread | Loan rate minus the 30-year mortgage rate, a refinancing-incentive measure | December of the prior year |
+| Spread at origination (SATO) | Loan rate minus the 30-year mortgage rate when the loan was made, a borrower-quality signal | Origination month |
 | Payment history | Worst delinquency in the prior 12 months, ever modified | Up to the snapshot month |
 
 **Check against Freddie Mac's own estimate.** Freddie Mac publishes an estimated LTV only from 2018 onward, too late for the training years. Where both exist, the estimated current LTV built here correlates **0.94–0.98** with Freddie Mac's figure each year.
@@ -86,10 +112,71 @@ Each macro series uses the latest value already published on the January 1 snaps
 
 **Missing DTI has two meanings.** 13.6% of snapshots have no DTI. 96% of these are HARP refinances, which did not require income re-verification. They default *less* than average (0.68% vs 0.90%) because HARP required 12 months of on-time payments. The remainder (DTI above 65% or unknown) default at 2.55%. The two groups are kept separate, and the HARP flag is a model feature: without it, HARP borrowers' high LTVs would overstate their risk.
 
+## PD model
+
+**Champion: segmented logit scorecard.** Variables are binned with monotonic weight of evidence (`optbinning`) and kept only if information value, sign and VIF all pass. Two scorecards are fitted: loans current at the snapshot (11 variables) and loans 30–59 days late (10 variables; FICO adds nothing once a loan is already late). Scores use a points scale of 600 at 50:1 odds, 20 points to double the odds.
+
+- The note rate has the highest information value (1.14), but mostly as a proxy for origination era. The rate spread at origination (SATO, IV 0.21) keeps the borrower-quality signal and is used instead.
+- Mortgage insurance coverage was dropped because its coefficient flipped sign.
+
+**Challenger: XGBoost** with monotone constraints on every variable whose direction is known, tuned with Optuna, explained with SHAP.
+
+**Model comparison** (same variables, out-of-time Gini):
+
+| Model | OOT Gini | Note |
+| --- | --- | --- |
+| Logit scorecard, single | 0.697 | Starting point |
+| Logit + interaction terms | 0.703 | |
+| Neural network (MLP) | 0.707 | |
+| Histogram gradient boosting | 0.720 | |
+| Random forest, monotone + isotonic calibration | 0.733 | Unconstrained version scores 0.742 but has 9 wrong-direction effects and predicts 2× the actual default rate |
+| **Logit, segmented (champion)** | **0.702** | Transparent, stable, carries macro stress through cleanly |
+| **XGBoost, tuned + extra variables (challenger)** | **0.738** | Benchmark |
+
+Finer bins and regularization did not help the logit: finer bins improved the random hold-out but lowered out-of-time Gini. A random loan-level hold-out shares the training years, so it cannot detect overfitting to an era.
+
+## Validation
+
+| Test | Champion | Assessment |
+| --- | --- | --- |
+| Gini, train / OOS / OOT | 0.799 / 0.734 / 0.702 | Strong; the OOT drop is concentrated in 2020 (Gini 0.571) |
+| Gini within segments, OOT | Current 0.525, late 0.306 | Late scorecard is weak (small training sample) |
+| Rank ordering | Monotonic in all samples | Pass |
+| Calibration, predicted / actual | OOS 1.49, OOT 1.53 | Conservative; same bias in the challenger (1.37), so it comes from the training period |
+| PSI of predicted PD | OOS 0.21, OOT 0.35 | Shift driven by house price growth, a channel coding change and an aging book |
+
+Overall rating: **fit for purpose, with conditions**. Hosmer–Lemeshow rejects in every sample, including training; at 1.9 million observations it is not informative, so decile binomial tests and predicted / actual ratios are used instead.
+
+## Stress testing and losses
+
+**Satellite model.** A binomial GLM on state × quarter default rates (state fixed effects, clustered standard errors) links defaults to unemployment (same quarter, odds ratio 1.19 per point) and house price growth (two-quarter lag). Re-estimated without 2009–2010, it still predicts a 3.5% peak for those years against 4.75% actual; the shortfall sets a ×1.28 model overlay. Scenario paths hold loan age at the jump-off level and map the Fed's house price index to the FHFA index the model was fitted on.
+
+![Stressed default paths](reports/figures/stress_default_paths.png)
+
+| Scenario | Peak annualized default | 9-quarter cumulative default |
+| --- | --- | --- |
+| Baseline | 0.61% | 1.31% |
+| Severely adverse | 3.35% | 4.80% |
+
+Stressed rates are passed to each loan by a constant log-odds shift, which keeps the scorecard's ranking. Collateral revaluation alone explains only 23% of the 12-month severe stress; the rest comes through unemployment, which the scorecard cannot see.
+
+**Loss given default** = probability of liquidation × loss severity, by current LTV band. Long-run LGD runs from 8.6% (LTV < 60) to 32.5% (LTV 120+); downturn LGD (2008–2011 defaults) from 15.3% to 36.7%.
+
+| Case | Expected loss | Share of balance |
+| --- | --- | --- |
+| Baseline, 12 months | $50m | 0.11% |
+| Severely adverse, 12 months | $187m | 0.41% |
+| Severely adverse, 9 quarters | $681m | 1.51% |
+| Severely adverse, 9 quarters + overlay | $861m | 1.91% |
+
+![Portfolio loss distribution](reports/figures/portfolio_loss_distribution.png)
+
+**Capital.** A one-factor Vasicek Monte Carlo (asset correlation 0.15, 100,000 draws) gives VaR 99.9% of $548m and unexpected loss of $477m, matching the Basel IRB formula ($479m, 1.06% of balance). The severe 12-month loss sits at about the 95th percentile, roughly a 1-in-20-year outcome. Asset correlation is the largest assumption: IRB capital ranges from $178m at 0.05 to $1,023m at 0.30.
+
 ## Reproduce
 
 ```bash
-# 1. Environment (Python 3.12)
+# 1. Environment (Python 3.12; on macOS XGBoost needs `brew install libomp`)
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
@@ -97,26 +184,49 @@ pip install -r requirements.txt
 #    Freddie Mac: register at Clarity Data Intelligence, download sample_2005.zip ... sample_2022.zip
 #    into data/raw/freddie/ and unzip them there.
 python scripts/download_fred.py
+python scripts/download_fed_scenarios.py
 
 # 3. Build and test the warehouse
-cd warehouse && dbt build && cd ..
+cd warehouse && dbt build --profiles-dir . && cd ..
+pytest tests
 
 # 4. Exploratory figures
 python src/eda.py
+
+# 5. PD models
+python -m src.pd_model.champion            # champion scorecards
+python -m src.pd_model.challenger_model    # XGBoost challenger
+
+# 6. Validation
+python -m src.validation.run_validation
+
+# 7. Stress testing and losses (in this order)
+python -m src.stress.satellite
+python -m src.stress.loan_level
+python -m src.stress.lgd
+python -m src.stress.portfolio_loss
 ```
+
+Optional: the benchmarking scripts `src.pd_model.model_comparison`, `rf_fair`, `xgb_improve` and `logit_improve` reproduce the model comparison (`xgb_improve` tuning takes about 3 hours).
 
 ## Repository structure
 
 ```
 mortgage-credit-risk/
-├── .github/workflows/dbt.yml      # CI: dbt build on synthetic fixture data
+├── .github/workflows/dbt.yml      # CI: unit tests + dbt build on synthetic fixture data
 ├── scripts/
 │   ├── check_freddie.py           # row and column checks on the raw files
 │   ├── download_fred.py           # FRED macro series
+│   ├── download_fed_scenarios.py  # Fed 2026 stress scenarios
+│   ├── inspect_losses.py          # checks of the loss fields used for LGD
 │   └── make_fixture_data.py       # synthetic Freddie-format data for CI
 ├── warehouse/                     # dbt project (staging → intermediate → marts)
 ├── src/
-│   └── eda.py                     # exploratory figures
+│   ├── eda.py                     # exploratory figures
+│   ├── pd_model/                  # binning, champion scorecard, challenger, benchmarks
+│   ├── validation/                # metric library and validation run
+│   └── stress/                    # satellite model, loan-level stress, LGD, portfolio loss
+├── tests/test_metrics.py          # unit tests for the validation metrics
 └── reports/figures/
 ```
 
