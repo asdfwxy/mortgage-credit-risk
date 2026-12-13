@@ -1,0 +1,12 @@
+scenario,method,mean_pd_pct,share_underwater_pct,log_odds_shift
+none,Actual 12-month default rate,0.49539770753733936,,
+none,"Champion PD, unstressed",0.5079603748592351,0.005644320944772491,
+none,"Challenger PD, unstressed",0.4713474214076996,,
+baseline,"A. satellite overlay, 12m",0.5797773855187094,,0.15963873226324668
+baseline,"A. satellite overlay, 9q",1.309119481183263,,1.1662300706905464
+baseline,"B. collateral channel, champion",0.49449398002072614,0.005210142410559222,
+baseline,"B. collateral channel, challenger",0.45963871479034424,0.005210142410559222,
+severely_adverse,"A. satellite overlay, 12m",1.3014419713356595,,1.1588457419596792
+severely_adverse,"A. satellite overlay, 9q",4.796875420716606,,2.815329191484055
+severely_adverse,"B. collateral channel, champion",0.692571556198194,2.496960750260507,
+severely_adverse,"B. collateral channel, challenger",0.7211507558822632,2.496960750260507,
